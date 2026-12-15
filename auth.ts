@@ -1,11 +1,19 @@
 import { betterAuth } from "better-auth";
 import { drizzleAdapter } from "@better-auth/drizzle-adapter";
 import { username } from "better-auth/plugins";
-import { db } from "./db/index";
-import * as schema from "./db/schema";
+import { db } from "./db/index.js";
+import * as schema from "./db/schema.js";
 import { APIError } from "better-auth/api";
 
 const port = process.env.PORT || 3000;
+const trustedOrigins = [
+  `http://localhost:${port}`,
+  `http://127.0.0.1:${port}`,
+  ...(process.env.BETTER_AUTH_URL ? [process.env.BETTER_AUTH_URL] : []),
+  ...(process.env.VERCEL_PROJECT_PRODUCTION_URL
+    ? [`https://${process.env.VERCEL_PROJECT_PRODUCTION_URL}`]
+    : []),
+];
 
 export const auth = betterAuth({
   database: drizzleAdapter(db, {
@@ -52,5 +60,5 @@ export const auth = betterAuth({
     },
   },
   // Add your plain HTML frontend origin(s) here
-  trustedOrigins: [`http://localhost:${port}`, `http://127.0.0.1:${port}`],
+  trustedOrigins,
 });

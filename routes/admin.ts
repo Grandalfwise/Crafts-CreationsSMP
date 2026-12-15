@@ -2,7 +2,7 @@ import { Router } from "express";
 import { eq } from "drizzle-orm";
 import { db } from "../db/index.js";
 import { user } from "../db/schema.js";
-import { requireApiAuth } from "../middleware/requireAuth";
+import { requireApiAuth } from "../middleware/requireAuth.js";
 
 const router = Router();
 

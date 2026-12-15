@@ -41,6 +41,16 @@ CREATE TABLE `user` (
 );
 --> statement-breakpoint
 CREATE UNIQUE INDEX `user_email_unique` ON `user` (`email`);--> statement-breakpoint
+ALTER TABLE `user` ADD `username` text;
+--> statement-breakpoint
+ALTER TABLE `user` ADD `display_username` text;
+--> statement-breakpoint
+ALTER TABLE `user` ADD `approved` integer DEFAULT false;
+--> statement-breakpoint
+ALTER TABLE `user` ADD `role` text DEFAULT 'user';
+--> statement-breakpoint
+CREATE UNIQUE INDEX `user_username_unique` ON `user` (`username`);
+--> statement-breakpoint
 CREATE TABLE `verification` (
 	`id` text PRIMARY KEY NOT NULL,
 	`identifier` text NOT NULL,

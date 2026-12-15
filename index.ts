@@ -8,6 +8,7 @@ import adminRoutes from "./routes/admin.js";
 
 const app = express();
 const port = process.env.PORT || 3000;
+const rootDir = process.cwd();
 
 app.all("/api/auth/*splat", toNodeHandler(auth));
 
@@ -15,18 +16,24 @@ app.use(adminRoutes);
 
 app.use(
   cors({
-    origin: [`http://localhost:${port}`, `http://127.0.0.1:${port}`],
+    origin: [
+      `http://localhost:${port}`,
+      `http://127.0.0.1:${port}`,
+      ...(process.env.VERCEL_PROJECT_PRODUCTION_URL
+        ? [`https://${process.env.VERCEL_PROJECT_PRODUCTION_URL}`]
+        : []),
+      ...(process.env.BETTER_AUTH_URL ? [process.env.BETTER_AUTH_URL] : []),
+    ],
     methods: ["GET", "POST", "PUT", "PATCH", "DELETE", "OPTIONS"],
     credentials: true,
   })
 );
 app.use(express.json());
 
-const publicDir = path.resolve("frontend_public");
-const privateDir = path.resolve("frontend_private");
+const publicDir = path.resolve(rootDir, "frontend_public");
+const privateDir = path.resolve(rootDir, "frontend_private");
 
 app.use(express.static(publicDir));
-app.use("/", requirePageAuth, express.static(privateDir));
 
 app.get("/secure_page", async (req, res) => {
   const session = await auth.api.getSession({
@@ -44,8 +51,6 @@ app.get("/health", (req, res) => {
   res.status(200).send("Server is healthy");
 });
 
-app.listen(port, () => {
-  console.log(`Ready at http://localhost:${port}`);
-});
+app.use("/", requirePageAuth, express.static(privateDir));
 
 export default app;
