@@ -46,4 +46,6 @@ app.get("/health", (req, res) => {
 
 app.listen(port, () => {
   console.log(`Ready at http://localhost:${port}`);
-})
+});
+
+export default app;
