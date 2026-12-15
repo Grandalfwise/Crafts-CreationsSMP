@@ -1,5 +1,6 @@
 import { betterAuth } from "better-auth";
 import { drizzleAdapter } from "@better-auth/drizzle-adapter";
+import { username } from "better-auth/plugins";
 import { db } from "./db/index";
 import * as schema from "./db/schema";
 import { APIError } from "better-auth/api";
@@ -15,14 +16,9 @@ export const auth = betterAuth({
     enabled: true,
     autoSignIn: false,
   },
+  plugins: [username()],
   user: {
     additionalFields: {
-      username: {
-        type: "string",
-        required: true,
-        unique: true,
-        input: true,
-      },
       approved: {
         type: "boolean",
         required: false,
