@@ -4,11 +4,10 @@ import { createClient } from "@libsql/client";
 import { readFile } from "node:fs/promises";
 import path from "node:path";
 
-const databaseUrl =
-  process.env.DATABASE_URL ||
-  (process.env.VERCEL ? "file:/tmp/crafts-creations.db" : "file:data.db");
+const databaseUrl = process.env.TURSO_DATABASE_URL || "file:data.db";
 const client = createClient({
   url: databaseUrl,
+  authToken: process.env.TURSO_AUTH_TOKEN,
 });
 
 if (process.env.VERCEL && !process.env.DATABASE_URL) {
