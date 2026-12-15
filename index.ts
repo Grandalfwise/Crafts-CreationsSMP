@@ -2,6 +2,8 @@ import express from "express";
 import cors from "cors";
 import { toNodeHandler, fromNodeHeaders } from "better-auth/node";
 import { auth } from "./auth.js";
+import path from "node:path";
+import { requirePageAuth } from "./middleware/requirePageAuth.js";
 
 const app = express();
 const port = process.env.PORT || 3000;
@@ -16,7 +18,12 @@ app.use(
   })
 );
 app.use(express.json());
-app.use()
+
+const publicDir = path.resolve("frontend_public");
+const privateDir = path.resolve("frontend_private");
+
+app.use(express.static(publicDir));
+app.use("/", requirePageAuth, express.static(privateDir));
 
 app.get("/secure_page", async (req, res) => {
   const session = await auth.api.getSession({
