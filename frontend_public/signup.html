@@ -135,8 +135,8 @@
   </main>
 
   <script>
-    async function signUp(email, password, name) {
-        if(!email || !password || !name) {
+    async function signUp(email, password, username) {
+        if(!email || !password || !username) {
             alert("Please fill in all fields.");
             return;
         }
@@ -148,10 +148,15 @@
         }
 
         const res = await fetch("/api/auth/sign-up/email", {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        credentials: "include",
-        body: JSON.stringify({ email, password, username }),
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            credentials: "include",
+            body: JSON.stringify({
+                email,
+                password,
+                name: username,
+                username,
+            }),
         });
 
         const data = await res.json();
