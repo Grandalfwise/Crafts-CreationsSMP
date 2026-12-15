@@ -15,8 +15,8 @@ app.use(
     credentials: true,
   })
 );
-
 app.use(express.json());
+app.use()
 
 app.get("/secure_page", async (req, res) => {
   const session = await auth.api.getSession({
@@ -34,4 +34,6 @@ app.get("/health", (req, res) => {
   res.status(200).send("Server is healthy");
 });
 
-// middleware for authentication check
+app.listen(port, () => {
+  console.log(`Ready at http://localhost:${port}`);
+})
