@@ -135,22 +135,41 @@
   </main>
 
   <script>
-    const form = document.getElementById('signup-form');
+    async function signUp(email, password, name) {
+        if(!email || !password || !name) {
+            alert("Please fill in all fields.");
+            return;
+        }
 
-    form.addEventListener('submit', (event) => {
-      event.preventEvent();
+        const confirmPassword = document.querySelector('input[name="confirmPassword"]').value;
+        if(password !== confirmPassword) {
+            alert("Passwords do not match.");
+            return;
+        }
 
-      const password = form.elements.password.value;
-      const confirmPassword = form.elements.confirmPassword.value;
+        const res = await fetch("/api/auth/sign-up/email", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        credentials: "include",
+        body: JSON.stringify({ email, password, username }),
+        });
 
-      if (password !== confirmPassword) {
-        alert('Passwords do not match.');
-        form.elements.confirmPassword.focus();
+        const data = await res.json();
+        if (!res.ok) {
+        alert(data.message || "Sign-up failed");
         return;
-      }
+        }
 
-      alert('Account created successfully!');
-      form.reset();
+        alert("Account created! An existing member must approve your account before you can sign in.");
+    }
+
+    document.getElementById("signup-form").addEventListener("submit", async (e) => {
+        e.preventDefault();
+        const formData = new FormData(e.target);
+        const email = formData.get("email");
+        const password = formData.get("password");
+        const username = formData.get("username");
+        await signUp(email, password, username);
     });
   </script>
 </body>

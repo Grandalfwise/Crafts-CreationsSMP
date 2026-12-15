@@ -92,25 +92,33 @@
       <label for="password">Password</label>
       <input id="password" name="password" type="password" autocomplete="current-password" required>
 
-      <button type="submit" onClick="signIn(document.getElementById('username').value, document.getElementById('password').value)">Log in</button>
+      <button type="submit">Log in</button>
     </form>
   </main>
   <script>
-    document.querySelector("form").addEventListener("submit", (e) => e.preventDefault());
-
-    let API_URL = "http://localhost:3000";
-
     async function signIn(email, password) {
-      document.querySelector("button").disabled = true;
-      document.querySelector("button").textContent = "Logging in...";
-      const res = await fetch(`${API_URL}/api/auth/sign-in/email`, {
+      const res = await fetch("/api/auth/sign-in/email", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         credentials: "include",
         body: JSON.stringify({ email, password }),
       });
-      return res.json();
+
+      const data = await res.json();
+      if (!res.ok) {
+        alert(data.message || "Sign-in failed");
+        return;
+      }
+
+      window.location.href = "/testPrivatePage.html";
     }
+
+    document.querySelector("form").addEventListener("submit", async (e) => {
+      e.preventDefault();
+      const username = document.getElementById("username").value;
+      const password = document.getElementById("password").value;
+      await signIn(username, password);
+    });
   </script>
 </body>
 </html>

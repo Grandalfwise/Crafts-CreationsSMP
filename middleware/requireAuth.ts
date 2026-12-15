@@ -19,3 +19,20 @@ export async function requirePageAuth(
   res.locals.session = session.session;
   return next();
 }
+
+export async function requireApiAuth(
+  req: Request,
+  res: Response,
+  next: NextFunction
+) {
+  const session = await auth.api.getSession({
+    headers: fromNodeHeaders(req.headers),
+  });
+
+  if (!session) {
+    return res.status(401).json({ error: "Unauthorized" });
+  }
+
+  res.locals.user = session.user;
+  return next();
+}

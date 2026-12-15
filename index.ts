@@ -3,12 +3,15 @@ import cors from "cors";
 import { toNodeHandler, fromNodeHeaders } from "better-auth/node";
 import { auth } from "./auth.js";
 import path from "node:path";
-import { requirePageAuth } from "./middleware/requirePageAuth.js";
+import { requirePageAuth } from "./middleware/requireAuth.js";
+import adminRoutes from "./routes/admin.js";
 
 const app = express();
 const port = process.env.PORT || 3000;
 
 app.all("/api/auth/*splat", toNodeHandler(auth));
+
+app.use(adminRoutes);
 
 app.use(
   cors({
